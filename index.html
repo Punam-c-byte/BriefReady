@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BriefReady — Clear briefs before work begins</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-badge">MVP PROTOTYPE</span>
+        <h1>BriefReady</h1>
+        <p class="subtitle">Clear briefs before work begins — local browser review with exact quotes only.</p>
+      </div>
+      <div class="privacy-pill" title="Runs locally in your browser. Clears on refresh.">
+        <span class="dot" aria-hidden="true"></span>
+        Local-only &middot; No data saved
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <!-- 4-Step Workflow Strip (Slide 7) -->
+    <nav class="workflow-bar" aria-label="BriefReady workflow steps">
+      <div class="wf-step"><span class="wf-num">01</span> Paste request</div>
+      <div class="wf-step"><span class="wf-num">02</span> Review gaps</div>
+      <div class="wf-step"><span class="wf-num">03</span> Edit brief</div>
+      <div class="wf-step"><span class="wf-num">04</span> Copy questions</div>
+    </nav>
+
+    <div class="workspace-grid">
+      <!-- LEFT COLUMN: 01 Paste & Highlighted Source View -->
+      <section class="panel" aria-labelledby="input-heading">
+        <div class="panel-header">
+          <h2 id="input-heading">01 &middot; Client Request</h2>
+          <div class="sample-actions">
+            <button type="button" class="btn btn-secondary" id="load-email-btn">Load Realistic Email</button>
+            <button type="button" class="btn btn-secondary" id="load-short-btn">Slide 2 Example</button>
+            <button type="button" class="btn btn-ghost" id="clear-btn">Clear</button>
+          </div>
+        </div>
+
+        <label for="request-input" class="field-label">
+          Paste one client email or chat message (text clears on refresh; never sent to a server):
+        </label>
+        <textarea
+          id="request-input"
+          rows="8"
+          placeholder="Paste a client message or email here, or click 'Load Realistic Email' above..."
+        ></textarea>
+
+        <div class="input-meta">
+          <span id="quote-integrity-badge" class="integrity-badge">Quotes are taken directly from your text</span>
+          <button type="button" class="btn btn-primary" id="analyze-btn">Review Request</button>
+        </div>
+
+        <!-- Improvement #3: Highlighted Source View (Trust) -->
+        <div class="source-view-wrap">
+          <div class="source-view-header">
+            <h3>Original Request (Click any Confirmed or Unclear card to highlight)</h3>
+            <span class="legend">
+              <span class="legend-chip confirmed">Confirmed</span>
+              <span class="legend-chip unclear">Unclear</span>
+            </span>
+          </div>
+          <div id="source-highlight-view" class="source-highlight-view" tabindex="0" aria-live="polite">
+            <span class="muted">Paste a client message above to inspect exact source quotes here.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: 02 Review Gaps, 03 Edit Brief, 04 Copy Questions -->
+      <section class="panel" aria-labelledby="review-heading">
+        <div class="panel-header">
+          <h2 id="review-heading">02 &middot; Gap Review</h2>
+          <div class="counts-bar" aria-live="polite">
+            <span class="pill confirmed" id="count-confirmed">0 Confirmed</span>
+            <span class="pill unclear" id="count-unclear">0 Unclear</span>
+            <span class="pill missing" id="count-missing">0 Missing</span>
+          </div>
+        </div>
+
+        <div class="filter-tabs" role="tablist" aria-label="Filter review items">
+          <button type="button" class="tab-btn active" data-filter="ALL" role="tab" aria-selected="true">All</button>
+          <button type="button" class="tab-btn" data-filter="CONFIRMED" role="tab" aria-selected="false">Confirmed</button>
+          <button type="button" class="tab-btn" data-filter="UNCLEAR" role="tab" aria-selected="false">Unclear</button>
+          <button type="button" class="tab-btn" data-filter="MISSING" role="tab" aria-selected="false">Missing</button>
+        </div>
+
+        <div id="review-items-list" class="review-list" aria-live="polite">
+          <p class="muted empty-state">Review items will appear here as Confirmed, Unclear, or Missing.</p>
+        </div>
+
+        <hr class="divider" />
+
+        <!-- 03 Edit Brief & Checklist -->
+        <div class="sub-section">
+          <div class="sub-header">
+            <h3>03 &middot; Editable Draft Brief</h3>
+            <div class="copy-group">
+              <button type="button" class="btn btn-secondary" id="copy-brief-btn">Copy Brief</button>
+              <button type="button" class="btn btn-secondary" id="copy-checklist-btn">Copy Checklist</button>
+            </div>
+          </div>
+          <label for="brief-editor" class="sr-only">Editable confirmed-only brief</label>
+          <textarea id="brief-editor" rows="14" placeholder="Click Review Request to generate the draft brief here. You can edit it before copying."></textarea>
+
+          <div class="checklist-wrap">
+            <h4>Deliverables Checklist</h4>
+            <ul id="confirmed-checklist" class="checklist">
+              <li class="muted">No confirmed items yet.</li>
+            </ul>
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        <!-- 04 Prioritized Client Questions (Improvement #2) -->
+        <div class="sub-section">
+          <div class="sub-header">
+            <h3>04 &middot; Ranked Client Questions (Biggest blockers first)</h3>
+            <button type="button" class="btn btn-primary" id="copy-questions-btn">Copy Questions</button>
+          </div>
+          <ol id="questions-list" class="questions-list">
+            <li class="muted">Clarifying questions for Unclear and Missing items will be ranked here.</li>
+          </ol>
+        </div>
+
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="container site-footer">
+    <span>BriefReady &middot; Team Dibba (Tejaswi Kumar Jha &amp; Punam Chavan) &middot; Client-side prototype, zero server persistence</span>
+  </footer>
+
+  <script src="rules.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
