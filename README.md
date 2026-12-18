@@ -35,31 +35,7 @@ python -m http.server 8080
 
 Then open `http://localhost:8080`.
 
-## Tests
 
-The rule and reply tests use Node's built-in test runner:
-
-```bash
-node --test tests/rules.test.js tests/reply.test.js
-```
-
-To run the full suite, including the Chromium UI test:
-
-```bash
-npm install
-npx playwright install chromium
-npm test
-```
-
-The app's runtime remains dependency-free; Playwright is a development-only test dependency.
-
-To regenerate the product PDF from the HTML deck after the Playwright setup above:
-
-```bash
-npm run build:pdf
-```
-
-The generated file is `docs/BriefReady_Round3_Product.pdf`.
 
 ## Architecture
 
