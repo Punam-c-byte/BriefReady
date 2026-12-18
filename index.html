@@ -7,14 +7,16 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <a class="skip-link" href="#input-heading">Skip to the request box</a>
+
   <header class="site-header">
     <div class="container header-inner">
       <div class="brand">
-        <span class="brand-badge">MVP PROTOTYPE</span>
+        <span class="brand-badge">ROUND 3</span>
         <h1>BriefReady</h1>
-        <p class="subtitle">Clear briefs before work begins — local browser review with exact quotes only.</p>
+        <p class="subtitle">Clear briefs before work begins — rule-based review with source-linked quotes.</p>
       </div>
-      <div class="privacy-pill" title="Runs locally in your browser. Clears on refresh.">
+      <div class="privacy-pill" title="Runs in your browser. Your text is not saved or sent; reload restores the demo email.">
         <span class="dot" aria-hidden="true"></span>
         Local-only &middot; No data saved
       </div>
@@ -22,12 +24,14 @@
   </header>
 
   <main class="container main-layout">
-    <!-- 4-Step Workflow Strip (Slide 7) -->
+    <!-- Workflow strip: each step jumps to its section -->
     <nav class="workflow-bar" aria-label="BriefReady workflow steps">
-      <div class="wf-step"><span class="wf-num">01</span> Paste request</div>
-      <div class="wf-step"><span class="wf-num">02</span> Review gaps</div>
-      <div class="wf-step"><span class="wf-num">03</span> Edit brief</div>
-      <div class="wf-step"><span class="wf-num">04</span> Copy questions</div>
+      <a class="wf-step" href="#input-heading"><span class="wf-num">01</span> Paste request</a>
+      <a class="wf-step" href="#review-heading"><span class="wf-num">02</span> Review gaps</a>
+      <a class="wf-step" href="#brief-heading"><span class="wf-num">03</span> Edit &amp; export</a>
+      <a class="wf-step" href="#questions-heading"><span class="wf-num">04</span> Copy questions</a>
+      <a class="wf-step" href="#reply-heading"><span class="wf-num">05</span> Check reply</a>
+      <a class="wf-step" href="#composer-heading"><span class="wf-num">06</span> Write reply</a>
     </nav>
 
     <div class="workspace-grid">
@@ -37,29 +41,36 @@
           <h2 id="input-heading">01 &middot; Client Request</h2>
           <div class="sample-actions">
             <button type="button" class="btn btn-secondary" id="load-email-btn">Load Realistic Email</button>
-            <button type="button" class="btn btn-secondary" id="load-short-btn">Slide 2 Example</button>
+            <button type="button" class="btn btn-secondary" id="load-short-btn">Short Example</button>
             <button type="button" class="btn btn-ghost" id="clear-btn">Clear</button>
           </div>
         </div>
 
         <label for="request-input" class="field-label">
-          Paste one client email or chat message (text clears on refresh; never sent to a server):
+          Paste one client email or chat message. Your text is not saved or sent; reloading restores the demo email:
         </label>
         <textarea
           id="request-input"
           rows="8"
           placeholder="Paste a client message or email here, or click 'Load Realistic Email' above..."
         ></textarea>
+        <p id="request-guidance" class="field-hint">English phrase rules only: unfamiliar wording or other languages may be missed. Check the original message before relying on the results.</p>
+
+        <div class="pack-row">
+          <label for="pack-select" class="field-label">Project type</label>
+          <select id="pack-select"></select>
+          <span id="pack-label" class="pack-label" aria-live="polite"></span>
+        </div>
 
         <div class="input-meta">
           <span id="quote-integrity-badge" class="integrity-badge">Quotes are taken directly from your text</span>
           <button type="button" class="btn btn-primary" id="analyze-btn">Review Request</button>
         </div>
 
-        <!-- Improvement #3: Highlighted Source View (Trust) -->
+        <!-- Highlighted Source View (Trust) -->
         <div class="source-view-wrap">
           <div class="source-view-header">
-            <h3>Original Request (Click any Confirmed or Unclear card to highlight)</h3>
+            <h3>Original Request (Click a card or highlighted quote to select)</h3>
             <span class="legend">
               <span class="legend-chip confirmed">Confirmed</span>
               <span class="legend-chip unclear">Unclear</span>
@@ -82,6 +93,23 @@
           </div>
         </div>
 
+        <!-- Scope readiness score -->
+        <div class="readiness" id="readiness-box">
+          <div class="readiness-top">
+            <span class="readiness-title">Scope readiness</span>
+            <span id="readiness-score" class="readiness-score">—</span>
+            <span id="readiness-label" class="readiness-label">Paste a request</span>
+          </div>
+          <div class="meter" role="progressbar" aria-label="Scope readiness" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="readiness-meter">
+            <div id="readiness-fill" class="meter-fill"></div>
+          </div>
+          <ul id="readiness-chips" class="chips" aria-label="Readiness by decision area"></ul>
+          <details class="how-scored">
+            <summary>How this is scored</summary>
+            <p>Each decision area has a weight (Deliverable 10, Pages 20, Features 20, Deadline 20, Content 15, Definition of done 15; project-type areas add their own). An area earns its full weight when it is Confirmed and nothing in it is unclear, 70% when it is Confirmed but some wording is still unclear, and 0 when it is Missing or only unclear. The score is the share of the total weight earned.</p>
+          </details>
+        </div>
+
         <div class="filter-tabs" role="tablist" aria-label="Filter review items">
           <button type="button" class="tab-btn active" data-filter="ALL" role="tab" aria-selected="true">All</button>
           <button type="button" class="tab-btn" data-filter="CONFIRMED" role="tab" aria-selected="false">Confirmed</button>
@@ -98,12 +126,15 @@
         <!-- 03 Edit Brief & Checklist -->
         <div class="sub-section">
           <div class="sub-header">
-            <h3>03 &middot; Editable Draft Brief</h3>
+            <h3 id="brief-heading">03 &middot; Editable Draft Brief</h3>
             <div class="copy-group">
               <button type="button" class="btn btn-secondary" id="copy-brief-btn">Copy Brief</button>
               <button type="button" class="btn btn-secondary" id="copy-checklist-btn">Copy Checklist</button>
+              <button type="button" class="btn btn-secondary" id="copy-md-btn">Copy Markdown</button>
+              <button type="button" class="btn btn-primary" id="download-md-btn">Download .md</button>
             </div>
           </div>
+          <p id="brief-stale-note" class="stale-note" hidden>The request changed after you edited this brief. Click Review Request to rebuild it (your edits will be replaced).</p>
           <label for="brief-editor" class="sr-only">Editable confirmed-only brief</label>
           <textarea id="brief-editor" rows="14" placeholder="Click Review Request to generate the draft brief here. You can edit it before copying."></textarea>
 
@@ -117,27 +148,133 @@
 
         <hr class="divider" />
 
-        <!-- 04 Prioritized Client Questions (Improvement #2) -->
+        <!-- 04 Prioritized Client Questions -->
         <div class="sub-section">
           <div class="sub-header">
-            <h3>04 &middot; Ranked Client Questions (Biggest blockers first)</h3>
+            <h3 id="questions-heading">04 &middot; Ranked Client Questions (Biggest blockers first)</h3>
             <button type="button" class="btn btn-primary" id="copy-questions-btn">Copy Questions</button>
           </div>
           <ol id="questions-list" class="questions-list">
             <li class="muted">Clarifying questions for Unclear and Missing items will be ranked here.</li>
           </ol>
         </div>
-
-        <div id="toast" class="toast" role="status" aria-live="polite"></div>
       </section>
     </div>
+
+    <!-- 05 Client reply check (diff mode) -->
+    <section class="panel wide" aria-labelledby="reply-heading">
+      <div class="panel-header">
+        <h2 id="reply-heading">05 &middot; Client Reply Check</h2>
+        <div class="sample-actions">
+          <button type="button" class="btn btn-secondary" id="load-reply-btn">Load Sample Reply</button>
+          <button type="button" class="btn btn-ghost" id="clear-reply-btn">Clear Reply</button>
+        </div>
+      </div>
+      <label for="reply-input" class="field-label">
+        Paste the client's answer. BriefReady compares it with the original request above and shows what is resolved, still open, and new or changed:
+      </label>
+      <textarea id="reply-input" rows="6" placeholder="Paste the client's reply here..."></textarea>
+      <div class="input-meta">
+        <span id="reply-summary" class="integrity-badge">Waiting for a reply</span>
+        <button type="button" class="btn btn-primary" id="compare-btn">Compare Reply</button>
+      </div>
+
+      <div id="reply-results" hidden>
+        <div class="score-compare">
+          <div class="score-card">
+            <span class="score-card-label">Readiness before the reply</span>
+            <strong id="score-before">0 / 100</strong>
+            <div class="meter small"><div id="score-before-fill" class="meter-fill"></div></div>
+          </div>
+          <div class="score-arrow" aria-hidden="true">&rarr;</div>
+          <div class="score-card">
+            <span class="score-card-label">Readiness after the reply</span>
+            <strong id="score-after">0 / 100</strong>
+            <div class="meter small"><div id="score-after-fill" class="meter-fill"></div></div>
+          </div>
+        </div>
+
+        <div class="source-view-wrap">
+          <div class="source-view-header">
+            <h3>Client reply (exact quotes highlighted)</h3>
+            <span class="legend">
+              <span class="legend-chip confirmed">Confirmed</span>
+              <span class="legend-chip unclear">Unclear</span>
+            </span>
+          </div>
+          <div id="reply-highlight-view" class="source-highlight-view" tabindex="0"></div>
+        </div>
+
+        <div class="diff-grid">
+          <section class="diff-col" aria-labelledby="resolved-heading">
+            <h3 id="resolved-heading" class="diff-title resolved">Resolved <span id="resolved-count" class="diff-count">0</span></h3>
+            <ul id="resolved-list" class="diff-list"></ul>
+          </section>
+          <section class="diff-col" aria-labelledby="open-heading">
+            <h3 id="open-heading" class="diff-title open">Still open <span id="open-count" class="diff-count">0</span></h3>
+            <ul id="open-list" class="diff-list"></ul>
+          </section>
+          <section class="diff-col" aria-labelledby="new-heading">
+            <h3 id="new-heading" class="diff-title newscope">New or changed <span id="new-count" class="diff-count">0</span></h3>
+            <ul id="newscope-list" class="diff-list"></ul>
+          </section>
+        </div>
+
+        <div class="diff-actions">
+          <button type="button" class="btn btn-primary" id="use-updated-brief-btn">Use Updated Brief</button>
+          <button type="button" class="btn btn-secondary" id="copy-updated-brief-btn">Copy Updated Brief</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 Reply composer -->
+    <section class="panel wide" aria-labelledby="composer-heading">
+      <div class="panel-header">
+        <h2 id="composer-heading">06 &middot; Reply to the Client</h2>
+        <div class="copy-group">
+          <button type="button" class="btn btn-secondary" id="refresh-reply-btn">Refresh Draft</button>
+          <button type="button" class="btn btn-primary" id="copy-reply-btn">Copy Reply</button>
+        </div>
+      </div>
+      <p class="field-label">Fixed templates. Every quoted phrase is the client's own wording; nothing is invented.</p>
+      <div class="composer-controls">
+        <div class="control">
+          <label for="client-name">Client name (optional)</label>
+          <input type="text" id="client-name" autocomplete="off" />
+        </div>
+        <div class="control">
+          <label for="sender-name">Your name (optional)</label>
+          <input type="text" id="sender-name" autocomplete="off" />
+        </div>
+        <div class="control">
+          <label for="reply-mode">Message</label>
+          <select id="reply-mode">
+            <option value="first">First reply (questions)</option>
+            <option value="followup" disabled>Follow-up (after Client Reply Check)</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="reply-length">Length</label>
+          <select id="reply-length">
+            <option value="full">Full</option>
+            <option value="short">Short (top 3 questions)</option>
+          </select>
+        </div>
+      </div>
+      <p id="composer-stale-note" class="stale-note" hidden>The draft is out of date because the request, reply or settings changed after you edited it. Click Refresh Draft to rebuild it (your edits will be replaced).</p>
+      <label for="composer-output" class="sr-only">Draft reply to the client</label>
+      <textarea id="composer-output" rows="14" placeholder="Paste a client request above to generate a reply draft."></textarea>
+    </section>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
   </main>
 
   <footer class="container site-footer">
-    <span>BriefReady &middot; Team Dibba (Tejaswi Kumar Jha &amp; Punam Chavan) &middot; Client-side prototype, zero server persistence</span>
+    <span>BriefReady &middot; Team Dibba (Tejaswi Kumar Jha &amp; Punam Chavan) &middot; Client-side, zero server persistence</span>
   </footer>
 
   <script src="rules.js"></script>
+  <script src="reply.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
